@@ -45,6 +45,8 @@ type OtherNotificationType =
   | 'follow'
   | 'feedgen-like'
   | 'unknown'
+  | 'repost-via-repost'
+  | 'like-via-repost'
 
 type FeedNotificationBase = {
   _reactKey: string

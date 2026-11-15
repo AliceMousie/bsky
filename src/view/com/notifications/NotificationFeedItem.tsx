@@ -93,7 +93,12 @@ let NotificationFeedItem = ({
   const t = useTheme()
   const [isAuthorsExpanded, setAuthorsExpanded] = useState<boolean>(false)
   const itemHref = useMemo(() => {
-    if (item.type === 'post-like' || item.type === 'repost') {
+    if (
+      item.type === 'post-like' ||
+      item.type === 'like-via-repost' ||
+      item.type === 'repost' ||
+      item.type === 'repost-via-repost'
+    ) {
       if (item.subjectUri) {
         const urip = new AtUri(item.subjectUri)
         return `/profile/${urip.host}/post/${urip.rkey}`
@@ -234,6 +239,30 @@ let NotificationFeedItem = ({
     ) : (
       <Trans>{firstAuthorLink} liked your post</Trans>
     )
+  } else if (item.type === 'like-via-repost') {
+    a11yLabel = hasMultipleAuthors
+      ? _(
+          msg`${firstAuthorName} and ${plural(additionalAuthorsCount, {
+            one: `${formattedAuthorsCount} other`,
+            other: `${formattedAuthorsCount} others`,
+          })} liked your repost`,
+        )
+      : _(msg`${firstAuthorName} liked your repost`)
+    notificationContent = hasMultipleAuthors ? (
+      <Trans>
+        {firstAuthorLink} and{' '}
+        <Text style={[pal.text, s.bold]}>
+          <Plural
+            value={additionalAuthorsCount}
+            one={`${formattedAuthorsCount} other`}
+            other={`${formattedAuthorsCount} others`}
+          />
+        </Text>{' '}
+        liked your repost
+      </Trans>
+    ) : (
+      <Trans>{firstAuthorLink} liked your repost</Trans>
+    )
   } else if (item.type === 'repost') {
     a11yLabel = hasMultipleAuthors
       ? _(
@@ -257,6 +286,31 @@ let NotificationFeedItem = ({
       </Trans>
     ) : (
       <Trans>{firstAuthorLink} reposted your post</Trans>
+    )
+    icon = <RepostIcon size="xl" style={{color: t.palette.positive_600}} />
+  } else if (item.type === 'repost-via-repost') {
+    a11yLabel = hasMultipleAuthors
+      ? _(
+          msg`${firstAuthorName} and ${plural(additionalAuthorsCount, {
+            one: `${formattedAuthorsCount} other`,
+            other: `${formattedAuthorsCount} others`,
+          })} reposted your repost`,
+        )
+      : _(msg`${firstAuthorName} reposted your repost`)
+    notificationContent = hasMultipleAuthors ? (
+      <Trans>
+        {firstAuthorLink} and{' '}
+        <Text style={[pal.text, s.bold]}>
+          <Plural
+            value={additionalAuthorsCount}
+            one={`${formattedAuthorsCount} other`}
+            other={`${formattedAuthorsCount} others`}
+          />
+        </Text>{' '}
+        reposted your repost
+      </Trans>
+    ) : (
+      <Trans>{firstAuthorLink} reposted your repost</Trans>
     )
     icon = <RepostIcon size="xl" style={{color: t.palette.positive_600}} />
   } else if (item.type === 'follow') {
@@ -462,8 +516,13 @@ let NotificationFeedItem = ({
             </TimeElapsed>
           </Text>
         </ExpandListPressable>
-        {item.type === 'post-like' || item.type === 'repost' ? (
-          <AdditionalPostText post={item.subject} />
+        {[
+          'post-like',
+          'repost',
+          'like-via-repost',
+          'repost-via-repost',
+        ].includes(item.type) ? (
+          <AdditionalPostText post={item.subject as any} />
         ) : null}
         {item.type === 'feedgen-like' && item.subjectUri ? (
           <FeedSourceCard

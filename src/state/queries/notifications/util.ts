@@ -17,7 +17,13 @@ import {labelIsHideableOffense} from '#/lib/moderation'
 import {precacheProfile} from '../profile'
 import {FeedNotification, FeedPage, NotificationType} from './types'
 
-const GROUPABLE_REASONS = ['like', 'repost', 'follow']
+const GROUPABLE_REASONS = [
+  'like',
+  'repost',
+  'follow',
+  'like-via-repost',
+  'repost-via-repost',
+]
 const MS_1HR = 1e3 * 60 * 60
 const MS_2DAY = MS_1HR * 48
 
@@ -82,6 +88,8 @@ export async function fetchPage({
       }
     }
   }
+
+  console.log(notifsGrouped)
 
   let seenAt = res.data.seenAt ? new Date(res.data.seenAt) : new Date()
   if (Number.isNaN(seenAt.getTime())) {
@@ -235,12 +243,16 @@ function toKnownType(
     return 'post-like'
   }
   if (
-    notif.reason === 'repost' ||
-    notif.reason === 'mention' ||
-    notif.reason === 'reply' ||
-    notif.reason === 'quote' ||
-    notif.reason === 'follow' ||
-    notif.reason === 'starterpack-joined'
+    [
+      'repost',
+      'mention',
+      'reply',
+      'quote',
+      'follow',
+      'starterpack-joined',
+      'repost-via-repost',
+      'like-via-repost',
+    ].includes(notif.reason)
   ) {
     return notif.reason as NotificationType
   }
@@ -253,7 +265,12 @@ function getSubjectUri(
 ): string | undefined {
   if (type === 'reply' || type === 'quote' || type === 'mention') {
     return notif.uri
-  } else if (type === 'post-like' || type === 'repost') {
+  } else if (
+    type === 'post-like' ||
+    type === 'repost' ||
+    type === 'like-via-repost' ||
+    type === 'repost-via-repost'
+  ) {
     if (
       AppBskyFeedRepost.isRecord(notif.record) ||
       AppBskyFeedLike.isRecord(notif.record)
