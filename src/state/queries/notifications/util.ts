@@ -89,7 +89,7 @@ export async function fetchPage({
     }
   }
 
-  console.log(notifsGrouped)
+  //   console.log(notifsGrouped)
 
   let seenAt = res.data.seenAt ? new Date(res.data.seenAt) : new Date()
   if (Number.isNaN(seenAt.getTime())) {

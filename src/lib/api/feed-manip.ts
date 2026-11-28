@@ -363,7 +363,7 @@ export class FeedTuner {
         slices.splice(i, 1)
         i--
       } else {
-        if (!dryRun) {
+        if (!dryRun && !slices[i].isRepost) {
           tuner.seenRootUris.add(rootUri)
         }
       }
