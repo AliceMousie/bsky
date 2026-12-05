@@ -30,7 +30,11 @@ function renderItem({
   index: number
 }) {
   let post = item.post
-  post.embed = undefined
+  console.log(item.post)
+  if (!!post.embed?.$type && post.embed.type !== 'app.bsky.embed.record#view') {
+    post.embed = post.embed.media as any
+  } else post.embed = undefined
+  if (post?.embed?.record) post.embed.record = undefined
   return <Post post={post} hideTopBorder={index === 0} />
 }
 
