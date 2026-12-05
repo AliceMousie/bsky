@@ -29,7 +29,9 @@ function renderItem({
   }
   index: number
 }) {
-  return <Post post={item.post} hideTopBorder={index === 0} />
+  let post = item.post
+  post.embed = undefined
+  return <Post post={post} hideTopBorder={index === 0} />
 }
 
 function keyExtractor(item: {
